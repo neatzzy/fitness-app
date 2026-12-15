@@ -9,8 +9,7 @@ struct PlanScreen: View {
                 systemImage: "calendar",
                 description: Text("Paste or sync this week's plan to get started.")
             )
-            .navigationTitle(String("Week \(IsoWeek(containing: .now))"))
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Week \(IsoWeek(containing: .now).description)")
         }
     }
 }
