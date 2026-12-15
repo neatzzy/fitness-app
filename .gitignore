@@ -4,3 +4,5 @@ Local.xcconfig
 DerivedData/
 .DS_Store
 *.xcuserstate
+.swiftpm/
+xcuserdata/
