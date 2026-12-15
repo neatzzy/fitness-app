@@ -6,9 +6,9 @@ public struct IsoWeek: Hashable, Sendable, CustomStringConvertible {
 
     public init?(_ string: String) {
         guard let match = string.wholeMatch(of: /(\d{4})-W(\d{2})/),
-              let year = Int(match.1),
-              let week = Int(match.2),
-              (1...Self.weeksIn(year: year)).contains(week)
+            let year = Int(match.1),
+            let week = Int(match.2),
+            (1...Self.weeksIn(year: year)).contains(week)
         else { return nil }
         self.year = year
         self.week = week

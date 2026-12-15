@@ -1,5 +1,5 @@
-import SwiftUI
 import FitnessCore
+import SwiftUI
 
 struct PlanScreen: View {
     var body: some View {

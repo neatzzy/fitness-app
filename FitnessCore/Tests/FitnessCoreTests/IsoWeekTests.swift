@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import FitnessCore
 
 private func date(_ iso: String) -> Date {
@@ -30,6 +31,7 @@ func rejectsMalformed(_ s: String) { #expect(IsoWeek(s) == nil) }
 
 @Test func weekUsesLocalTimeZone() {
     let instant = date("2026-12-20T23:30:00-03:00")
-    #expect(IsoWeek(containing: instant, timeZone: TimeZone(identifier: "America/Sao_Paulo")!).description == "2026-W51")
+    #expect(
+        IsoWeek(containing: instant, timeZone: TimeZone(identifier: "America/Sao_Paulo")!).description == "2026-W51")
     #expect(IsoWeek(containing: instant, timeZone: TimeZone(identifier: "UTC")!).description == "2026-W52")
 }
