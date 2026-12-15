@@ -1,6 +1,6 @@
 # R1 Engineering Design — Fitness App
 
-Status: proposed, awaiting approval (2026-12-15)
+Status: approved by the athlete 2026-12-15
 
 ## Intent
 
@@ -88,12 +88,12 @@ Decided calls (mine, correct me):
 | It | Stories | Requirements | Demo at end |
 |----|---------|--------------|-------------|
 | 0 | Walking skeleton: project.yml, FitnessCore, CI, issue/PR templates; app launches showing "No plan yet" | — | App runs on simulator and phone; CI green |
-| 1 | Paste a plan and see the week | R2, R3, R4 + "Malformed plan is rejected" | Paste §4.4 example, see sessions |
-| 2 | Log sets offline, durable | R5–R8, Q1, Q2 + "Set survives a force-quit" | Log a session in airplane mode, kill app, data intact |
-| 3 | Rest timer | R9–R11 + "Alert while phone is locked" | Notification after rest |
-| 4 | History and PRs | R19, R20 + "New heaviest load" | PR badge on heavier set |
-| 5 | Weekly check-in and report export | R12–R15, R17, R18 + "HealthKit access denied" | Copy report JSON |
-| 6 | GitHub sync + planner prompt | R1, R16, R22, R23, I7 + "Valid new plan is downloaded", "Upload while offline" | Full loop with the Claude Code routine |
+| 1 | Paste a plan and see the week | R2, R3, R4, Q4 + "Malformed plan is rejected" | Paste §4.4 example, see sessions |
+| 2 | Log sets offline, durable | R5–R8, Q1, Q2, Q3, Q4 + "Set survives a force-quit" | Log a session in airplane mode, kill app, data intact |
+| 3 | Rest timer | R9–R11, Q4 + "Alert while phone is locked" | Notification after rest |
+| 4 | History and PRs | R19, R20, Q4 + "New heaviest load" | PR badge on heavier set |
+| 5 | Weekly check-in and report export | R12–R15, R17, R18, Q4 + "HealthKit access denied" | Copy report JSON |
+| 6 | GitHub sync + planner prompt | R1, R16, R22, R23, I7, Q4 + "Valid new plan is downloaded", "Upload while offline" | Full loop with the Claude Code routine |
 
 Rationale for order: paste import (fallback B) delivers plan viewing without a token or network,
 so the riskiest UX (logging) is exercised early; sync comes last because it depends on the report
