@@ -60,10 +60,11 @@ For each one, we choose a resolution.
 | QA1 | O10: no restore of local history on a new phone | Medium | Decide in the next Decision wave |
 | QA2 | O3: no protection against exercise ID drift | Medium | Candidate requirement: alias map |
 | QA3 | O8: silent timer when notifications are denied | Low | Candidate requirement R10a |
-| OQ1 | D1 agreed (A + B). Still to verify: a Claude Code routine can commit weekly to the private repo | **Blocking** | Athlete / developer |
-| OQ4 | HealthKit availability under free provisioning (C2) | **Blocking** for R14 | Developer |
+| OQ1 | D1 agreed (A + B); DA8 confirmed. The routine's weekly commit to the private repo is to be tried in R1; fallback B covers a failure. | Accepted risk | Athlete |
+| OQ4 | HealthKit under free provisioning: confirmed working | Closed | — |
+| OQ5 | Local data surviving the weekly re-install: to be tried on the first build | Accepted risk | Athlete |
 | OQ2 | Time-zone handling for "current week" while travelling | Low | Athlete |
 | OQ3 | kg vs lb | Low | Athlete |
 
-**Verdict:** the requirements are good enough to start R1 implementation **once OQ1 and OQ4 are verified**.
-Both are quick spikes: one test routine commit, and one HealthKit read on a free-provisioned build.
+**Verdict:** the requirements are good enough to start R1 implementation. OQ1 and OQ5 are accepted
+risks, to be confirmed in the first week of real use.

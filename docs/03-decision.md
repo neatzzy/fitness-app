@@ -86,7 +86,7 @@ active energy are deliberately excluded (not requested; less sensitive data leav
 | ID | Constraint | Consequence |
 |----|-----------|-------------|
 | C1 | iOS builds and HealthKit need Xcode on macOS. | The athlete has a Mac; builds are local with Xcode. |
-| C2 | The athlete uses free provisioning (no paid Apple Developer membership), so installed apps expire every 7 days. | The app is re-installed from Xcode at least weekly. Local data must survive re-install with the same bundle ID; to verify on the first build. Whether HealthKit is available to a free personal team is **to verify** first; if not, revisit D3 or the membership choice. |
+| C2 | The athlete uses free provisioning (no paid Apple Developer membership), so installed apps expire every 7 days. | The app is re-installed from Xcode at least weekly. HealthKit works under free provisioning (confirmed by the athlete, 2026-12-15). Whether local data survives a re-install with the same bundle ID will be tested on the first build (risk accepted). If it doesn't, the reports in the repo still hold every performed set (see QA1). |
 | C3 | Single user, no server. | Auth = one fine-grained GitHub token scoped to one repo, stored in the iOS Keychain. |
 
 ## 3.7 Decision log
@@ -99,6 +99,5 @@ active energy are deliberately excluded (not requested; less sensitive data leav
 | 2026-12-15 | C1 build | Local Mac with Xcode. |
 | 2026-12-15 | C2 signing | Free provisioning; weekly re-install accepted. |
 
-Still to verify before R1 implementation: a Claude Code routine on the athlete's plan can
-run weekly and commit to a private repo (precondition of D1-A), and HealthKit works under
-free provisioning (C2).
+| 2026-12-15 | DA8 | Confirmed: claude.ai cannot commit to GitHub directly, so a Claude Code routine is required for D1-A. |
+| 2026-12-15 | Remaining checks | The athlete will try them first, during R1: the routine's weekly commit to the private repo, and local data surviving the weekly re-install. |

@@ -15,6 +15,8 @@ Every report in `reports/` is itself monitoring data, so no telemetry is needed.
 | G2 logging coverage | Performed sessions per week vs. planned sessions | Repeatedly fewer sessions logged than the athlete remembers doing |
 | E2 stable IDs | New `exerciseId`s per plan whose `name` matches an existing exercise | Any occurrence → see QA2 |
 | DA6 health data | `healthDataStatus` and number of nights with sleep | `noData` for two weeks in a row |
+| OQ1 routine commits | The first plan commit by the Claude Code routine in week 1 | No commit, so switch to fallback B and revisit D1 |
+| OQ5 data survives re-install | Session history is still present after the first weekly re-install from Xcode | History gone, so revisit C2 (paid membership) or QA1 (restore from reports) |
 | G0 progress | Estimated 1RM trend per main lift over 4–8 weeks | Flat or declining trend is input for the planner, not an app defect |
 
 **Review cadence:** after 2 and 6 weeks of real use, run a short Exploration/Decision wave

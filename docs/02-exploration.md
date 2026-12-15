@@ -155,7 +155,7 @@ Notes:
 | DA5 | The gym may have no connectivity. | Fact | High |
 | DA6 | Apple Health contains sleep and body-weight samples for most days (from Watch, scale, or manual entry). | Fact about athlete's setup | To verify |
 | DA7 | The iPhone is online at least once between the end of the week and the planner's next run. | Expectation | High |
-| DA8 | A claude.ai chat scheduled activity cannot read or commit files in a GitHub repository by itself. | Platform fact | **To verify**. It drives the Phase 3 decision. |
+| DA8 | A claude.ai chat scheduled activity cannot read or commit files in a GitHub repository by itself. | Platform fact | **Confirmed** by the athlete (2026-12-15) |
 | DA9 | Week = ISO week, Monday–Sunday, athlete's local time zone. | Convention | To confirm with athlete |
 | DA10 | The exchange repository stays private, and its access token exists only on the athlete's devices and in the planner's configuration. | Expectation on athlete | High |
 
