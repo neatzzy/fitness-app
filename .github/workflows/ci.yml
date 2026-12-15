@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  ci:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select newest stable Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -E '/Xcode_[0-9.]+\.app$' | sort -V | tail -1 || true)
+          XCODE=${XCODE:-/Applications/Xcode.app}
+          [ -d "$XCODE" ] || { echo "::error::No Xcode found"; exit 1; }
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Lint
+        run: swift format lint --strict --recursive FitnessCore FitnessApp FitnessAppUITests
+      - name: Package tests
+        run: swift test --package-path FitnessCore
+      - name: Generate project
+        run: xcodegen generate
+      - name: Test app
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -er '
+            [.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-"))
+              | select((.key | capture("iOS-(?<v>[0-9]+(-[0-9]+)*)").v | split("-") | map(tonumber))[0] >= 18)]
+            | sort_by(.key | capture("iOS-(?<v>[0-9]+(-[0-9]+)*)").v | split("-") | map(tonumber))
+            | reverse
+            | [.[] | .value[] | select(.name | startswith("iPhone"))][0].udid') \
+            || { echo "::error::No available iPhone simulator"; exit 1; }
+          echo "Simulator: $UDID"
+          xcodebuild test -project FitnessApp.xcodeproj -scheme FitnessApp -destination "id=$UDID"

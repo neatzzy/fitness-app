@@ -1,0 +1,15 @@
+import FitnessCore
+import SwiftUI
+
+struct PlanScreen: View {
+    var body: some View {
+        NavigationStack {
+            ContentUnavailableView(
+                "No plan yet",
+                systemImage: "calendar",
+                description: Text("Paste or sync this week's plan to get started.")
+            )
+            .navigationTitle("Week \(IsoWeek(containing: .now).description)")
+        }
+    }
+}

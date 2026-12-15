@@ -1,0 +1,8 @@
+.build/
+FitnessApp.xcodeproj/
+Local.xcconfig
+DerivedData/
+.DS_Store
+*.xcuserstate
+.swiftpm/
+xcuserdata/
