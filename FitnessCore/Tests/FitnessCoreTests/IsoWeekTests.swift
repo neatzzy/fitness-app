@@ -1,7 +1,6 @@
+import FitnessCore
 import Foundation
 import Testing
-
-@testable import FitnessCore
 
 private func date(_ iso: String) -> Date {
     ISO8601DateFormatter().date(from: iso)!
@@ -18,7 +17,9 @@ private func date(_ iso: String) -> Date {
     #expect(IsoWeek("2025-W53") == nil)
 }
 
-@Test(arguments: ["2026-w52", " 2026-W52", "2026-W00", "2026-W5", "26-W52", "2026-W52 ", ""])
+@Test(arguments: [
+    "2026-w52", " 2026-W52", "2026-W00", "2026-W5", "26-W52", "2026-W52 ", "", "2026-W54", "2026-W52\n", "٢٠٢٦-W٥٢",
+])
 func rejectsMalformed(_ s: String) { #expect(IsoWeek(s) == nil) }
 
 @Test func weekOfDateAtYearBoundaries() {

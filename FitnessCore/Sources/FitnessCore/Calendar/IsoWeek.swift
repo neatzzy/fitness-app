@@ -5,19 +5,20 @@ public struct IsoWeek: Hashable, Sendable, CustomStringConvertible {
     public let week: Int
 
     public init?(_ string: String) {
-        guard let match = string.wholeMatch(of: /(\d{4})-W(\d{2})/),
+        guard let match = string.wholeMatch(of: /([0-9]{4})-W([0-9]{2})/),
             let year = Int(match.1),
             let week = Int(match.2),
-            (1...Self.weeksIn(year: year)).contains(week)
+            let weeksInYear = Self.weeksIn(year: year),
+            (1...weeksInYear).contains(week)
         else { return nil }
         self.year = year
         self.week = week
     }
 
     public init(containing date: Date, timeZone: TimeZone = .current) {
-        let parts = Self.calendar(in: timeZone).dateComponents([.yearForWeekOfYear, .weekOfYear], from: date)
-        self.year = parts.yearForWeekOfYear!
-        self.week = parts.weekOfYear!
+        let calendar = Self.calendar(in: timeZone)
+        self.year = calendar.component(.yearForWeekOfYear, from: date)
+        self.week = calendar.component(.weekOfYear, from: date)
     }
 
     public var description: String {
@@ -30,9 +31,9 @@ public struct IsoWeek: Hashable, Sendable, CustomStringConvertible {
         return calendar
     }
 
-    private static func weeksIn(year: Int) -> Int {
-        let calendar = calendar(in: TimeZone(identifier: "UTC")!)
-        let dec28 = calendar.date(from: DateComponents(year: year, month: 12, day: 28))!
+    private static func weeksIn(year: Int) -> Int? {
+        let calendar = calendar(in: .gmt)
+        guard let dec28 = calendar.date(from: DateComponents(year: year, month: 12, day: 28)) else { return nil }
         return calendar.component(.weekOfYear, from: dec28)
     }
 }
