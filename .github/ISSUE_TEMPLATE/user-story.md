@@ -22,6 +22,11 @@ Scenario: …
   Then …
 ```
 
+## Acceptance criteria
+
+- [ ] All scenarios above pass
+- [ ] UI follows Apple Human Interface Guidelines
+
 ## Iteration
 
 <!-- iteration-N, from the iteration plan in docs/superpowers/specs/2026-12-15-r1-engineering-design.md -->

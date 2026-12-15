@@ -14,13 +14,14 @@ defaults:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   ci:
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Select newest stable Xcode
         run: |
           XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -E '/Xcode_[0-9.]+\.app$' | sort -V | tail -1 || true)
@@ -39,8 +40,9 @@ jobs:
       - name: Test app
         run: |
           UDID=$(xcrun simctl list devices available -j | jq -er '
-            [.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-"))]
-            | sort_by(.key | capture("iOS-(?<v>[0-9-]+)").v | split("-") | map(tonumber))
+            [.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-"))
+              | select((.key | capture("iOS-(?<v>[0-9]+(-[0-9]+)*)").v | split("-") | map(tonumber))[0] >= 18)]
+            | sort_by(.key | capture("iOS-(?<v>[0-9]+(-[0-9]+)*)").v | split("-") | map(tonumber))
             | reverse
             | [.[] | .value[] | select(.name | startswith("iPhone"))][0].udid') \
             || { echo "::error::No available iPhone simulator"; exit 1; }
