@@ -1,6 +1,6 @@
 import Foundation
 
-public struct IsoWeek: Hashable, Sendable, CustomStringConvertible {
+public struct IsoWeek: Hashable, Comparable, Sendable, CustomStringConvertible {
     public let year: Int
     public let week: Int
 
@@ -8,6 +8,7 @@ public struct IsoWeek: Hashable, Sendable, CustomStringConvertible {
         guard let match = string.wholeMatch(of: /([0-9]{4})-W([0-9]{2})/),
             let year = Int(match.1),
             let week = Int(match.2),
+            year >= 1,
             let weeksInYear = Self.weeksIn(year: year),
             (1...weeksInYear).contains(week)
         else { return nil }
@@ -19,6 +20,22 @@ public struct IsoWeek: Hashable, Sendable, CustomStringConvertible {
         let calendar = Self.calendar(in: timeZone)
         self.year = calendar.component(.yearForWeekOfYear, from: date)
         self.week = calendar.component(.weekOfYear, from: date)
+    }
+
+    public static func < (lhs: IsoWeek, rhs: IsoWeek) -> Bool {
+        (lhs.year, lhs.week) < (rhs.year, rhs.week)
+    }
+
+    public func contains(day: String) -> Bool? {
+        guard let match = day.wholeMatch(of: /([0-9]{4})-([0-9]{2})-([0-9]{2})/),
+            let year = Int(match.1), let month = Int(match.2), let dayOfMonth = Int(match.3)
+        else { return nil }
+        let calendar = Self.calendar(in: .gmt)
+        let components = DateComponents(year: year, month: month, day: dayOfMonth)
+        guard let date = calendar.date(from: components),
+            calendar.dateComponents([.year, .month, .day], from: date) == components
+        else { return nil }
+        return IsoWeek(containing: date, timeZone: .gmt) == self
     }
 
     public var description: String {
