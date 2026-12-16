@@ -35,7 +35,9 @@ import Testing
 
     @Test func dayLabel() {
         #expect(session(date: "2026-12-14").dayLabel == "Mon 14 Dec")
+        #expect(session(date: "2026-12-07").dayLabel == "Mon 7 Dec")
         #expect(session(date: "2026-13-01").dayLabel == nil)
+        #expect(session(date: "2026-02-30").dayLabel == nil)
         #expect(session(date: "nonsense").dayLabel == nil)
     }
 

@@ -5,20 +5,20 @@ extension PlannedSet {
         let load = loadKg.map { "\(Self.format($0)) kg" } ?? "Bodyweight"
         let rpe = targetRpe.map { " @ RPE \(Self.format($0))" } ?? ""
         let rest = String(format: "%d:%02d", restSeconds / 60, restSeconds % 60)
-        return "\(load) × \(repsText(separator: "–", unit: "rep"))\(rpe) · rest \(rest)"
+        return "\(load) × \(repsText(separator: "–"))\(rpe) · rest \(rest)"
     }
 
     public var spokenSummary: String {
         var parts = [loadKg.map { "\(Self.format($0)) \(Self.plural($0 == 1 ? 1 : 2, "kilogram"))" } ?? "Bodyweight"]
-        parts.append(repsText(separator: " to ", unit: "rep"))
+        parts.append(repsText(separator: " to "))
         if let targetRpe { parts.append("RPE \(Self.format(targetRpe))") }
         parts.append("rest \(Self.spokenDuration(restSeconds))")
         return parts.joined(separator: ", ")
     }
 
-    private func repsText(separator: String, unit: String) -> String {
+    private func repsText(separator: String) -> String {
         let range = repsMin == repsMax ? "\(repsMin)" : "\(repsMin)\(separator)\(repsMax)"
-        return "\(range) \(Self.plural(repsMax, unit))"
+        return "\(range) \(Self.plural(repsMax, "rep"))"
     }
 
     private static func format(_ value: Double) -> String {
@@ -42,7 +42,7 @@ extension PlannedSet {
 
 extension PlannedSession {
     public var dayLabel: String? {
-        PlanDay.date(from: date).map { PlanDay.format($0, "EEE d MMM") }
+        IsoWeek.date(fromDay: date).map { PlanDay.format($0, "EEE d MMM") }
     }
 
     public func isScheduled(on now: Date, timeZone: TimeZone = .current) -> Bool {
@@ -52,8 +52,7 @@ extension PlannedSession {
 
 extension IsoWeek {
     public var savedForLaterMessage: String {
-        var calendar = Calendar(identifier: .iso8601)
-        calendar.timeZone = .gmt
+        let calendar = Self.calendar(in: .gmt)
         let monday = calendar.date(
             from: DateComponents(weekday: 2, weekOfYear: week, yearForWeekOfYear: year))
         let start = monday.map { PlanDay.format($0, "EEEE d MMM") } ?? ""
@@ -62,19 +61,6 @@ extension IsoWeek {
 }
 
 private enum PlanDay {
-    static func date(from day: String) -> Date? {
-        guard let match = day.wholeMatch(of: /([0-9]{4})-([0-9]{2})-([0-9]{2})/),
-            let year = Int(match.1), let month = Int(match.2), let dayOfMonth = Int(match.3)
-        else { return nil }
-        var calendar = Calendar(identifier: .iso8601)
-        calendar.timeZone = .gmt
-        let components = DateComponents(year: year, month: month, day: dayOfMonth)
-        guard let date = calendar.date(from: components),
-            calendar.dateComponents([.year, .month, .day], from: date) == components
-        else { return nil }
-        return date
-    }
-
     static func format(_ date: Date, _ pattern: String, timeZone: TimeZone = .gmt) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
