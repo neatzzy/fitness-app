@@ -16,11 +16,11 @@ struct SessionScreen: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(exercise.name)
                             .font(.headline)
-                            .foregroundStyle(.primary)
-                        if let notes = exercise.notes {
+                            .foregroundStyle(Color.primary)
+                        if let notes = exercise.notes, !notes.isEmpty {
                             Text(notes)
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.secondary)
                         }
                     }
                     .textCase(nil)

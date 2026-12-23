@@ -5,10 +5,17 @@ import SwiftUI
 struct PlanScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var now = AppEnvironment.now()
-    @State private var plan: Plan?
+    @State private var weekPlan = WeekPlan.missing
     @State private var alertMessage: String?
-    @State private var isShowingPasteSheet = false
+    @State private var scriptedPastes = AppEnvironment.scriptedPastes
+
+    private enum WeekPlan {
+        case missing
+        case unreadable
+        case ready(Plan)
+    }
 
     private var currentWeek: IsoWeek { IsoWeek(containing: now) }
 
@@ -16,17 +23,18 @@ struct PlanScreen: View {
         NavigationStack {
             content
                 .navigationTitle("Week \(currentWeek.description)")
+                .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
                 .toolbar {
-                    if AppEnvironment.isUITest {
-                        Button("Paste") { isShowingPasteSheet = true }
+                    if let scripted = scriptedPastes {
+                        Button("Paste") {
+                            scriptedPastes = Array(scripted.dropFirst())
+                            scripted.first.map(handlePaste)
+                        }
                     } else {
                         PasteButton(payloadType: String.self) { strings in
                             handlePaste(strings.joined(separator: "\n"))
                         }
                     }
-                }
-                .sheet(isPresented: $isShowingPasteSheet) {
-                    PasteSheet(onImport: handlePaste)
                 }
                 .alert(
                     alertMessage ?? "",
@@ -42,19 +50,23 @@ struct PlanScreen: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refresh() }
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            refresh()
+        }
     }
 
     @ViewBuilder
     private var content: some View {
-        if let plan {
+        switch weekPlan {
+        case .ready(let plan):
             List {
-                if let notes = plan.coachNotes {
+                if let notes = plan.coachNotes, !notes.isEmpty {
                     Section("Coach notes") {
                         Text(notes)
                     }
                 }
                 Section("Sessions") {
-                    ForEach(plan.sessions.enumerated().sorted(by: Self.byDate), id: \.element.id) { _, session in
+                    ForEach(plan.sessionsByDate) { session in
                         NavigationLink {
                             SessionScreen(session: session)
                         } label: {
@@ -63,34 +75,39 @@ struct PlanScreen: View {
                     }
                 }
             }
-        } else {
+        case .missing:
             ContentUnavailableView(
                 "No plan yet",
                 systemImage: "calendar",
-                description: Text("Paste or sync this week's plan to get started.")
+                description: Text("Paste this week's plan to get started.")
+            )
+        case .unreadable:
+            ContentUnavailableView(
+                "Can't read this week's plan",
+                systemImage: "exclamationmark.triangle",
+                description: Text("Paste the plan again to replace it.")
             )
         }
     }
 
-    private static func byDate(
-        _ lhs: (offset: Int, element: PlannedSession), _ rhs: (offset: Int, element: PlannedSession)
-    ) -> Bool {
-        (lhs.element.date, lhs.offset) < (rhs.element.date, rhs.offset)
-    }
-
     private func refresh() {
         now = AppEnvironment.now()
-        plan = PlanLibrary(context: context).plan(for: currentWeek)
+        do {
+            weekPlan = try PlanLibrary(context: context).plan(for: currentWeek).map(WeekPlan.ready) ?? .missing
+        } catch {
+            weekPlan = .unreadable
+        }
     }
 
     private func handlePaste(_ text: String) {
         now = AppEnvironment.now()
         switch PlanLibrary(context: context).paste(text, currentWeek: currentWeek) {
         case .showing:
-            refresh()
+            break
         case .savedForLater(let message), .rejected(let message):
             alertMessage = message
         }
+        refresh()
     }
 }
 
@@ -100,20 +117,14 @@ private struct SessionRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(session.title).font(.headline)
-                if isToday {
-                    Text("Today")
-                        .font(.caption.bold())
-                        .padding(.horizontal, 6)
-                        .background(.tint.opacity(0.15), in: Capsule())
-                        .foregroundStyle(.tint)
-                }
+            ViewThatFits(in: .horizontal) {
+                HStack { heading }
+                VStack(alignment: .leading, spacing: 4) { heading }
             }
             if let day = session.dayLabel {
                 Text(day).font(.subheadline).foregroundStyle(.secondary)
             }
-            Text(session.exercises.count == 1 ? "1 exercise" : "\(session.exercises.count) exercises")
+            Text(session.exerciseCountLabel)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -121,34 +132,19 @@ private struct SessionRow: View {
         .accessibilityLabel(accessibilityText)
     }
 
-    private var accessibilityText: String {
-        let count = session.exercises.count == 1 ? "1 exercise" : "\(session.exercises.count) exercises"
-        let parts = [isToday ? "Today" : nil, session.title, session.dayLabel, count]
-        return parts.compactMap { $0 }.joined(separator: ", ")
-    }
-}
-
-private struct PasteSheet: View {
-    let onImport: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var text = ""
-
-    var body: some View {
-        NavigationStack {
-            TextEditor(text: $text)
-                .accessibilityIdentifier("pasteText")
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .keyboardType(.asciiCapable)
-                .padding()
-                .navigationTitle("Paste plan")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    Button("Import") {
-                        dismiss()
-                        onImport(text)
-                    }
-                }
+    @ViewBuilder
+    private var heading: some View {
+        Text(session.title).font(.headline)
+        if isToday {
+            Text("Today")
+                .font(.caption.bold())
+                .padding(.horizontal, 6)
+                .background(.tint.opacity(0.15), in: Capsule())
         }
+    }
+
+    private var accessibilityText: String {
+        let parts = [isToday ? "Today" : nil, session.title, session.dayLabel, session.exerciseCountLabel]
+        return parts.compactMap { $0 }.joined(separator: ", ")
     }
 }

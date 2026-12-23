@@ -12,11 +12,8 @@ enum PasteOutcome: Equatable {
 struct PlanLibrary {
     let context: ModelContext
 
-    func plan(for week: IsoWeek) -> Plan? {
-        let key = week.description
-        let descriptor = FetchDescriptor<StoredPlan>(predicate: #Predicate { $0.isoWeek == key })
-        guard let stored = try? context.fetch(descriptor).first else { return nil }
-        return try? PlanIntake.decode(stored.json)
+    func plan(for week: IsoWeek) throws -> Plan? {
+        try stored(week).map { try PlanIntake.decode($0.json) }
     }
 
     func paste(_ text: String, currentWeek: IsoWeek) -> PasteOutcome {
@@ -24,16 +21,15 @@ struct PlanLibrary {
         case .failure(let rejection):
             return .rejected(rejection.message)
         case .success(let validated):
-            let key = validated.week.description
-            let descriptor = FetchDescriptor<StoredPlan>(predicate: #Predicate { $0.isoWeek == key })
-            if let existing = try? context.fetch(descriptor).first {
-                existing.json = validated.json
-                existing.storedAt = AppEnvironment.now()
-            } else {
-                context.insert(
-                    StoredPlan(isoWeek: key, json: validated.json, storedAt: AppEnvironment.now()))
-            }
             do {
+                if let existing = try stored(validated.week) {
+                    existing.json = validated.json
+                    existing.storedAt = AppEnvironment.now()
+                } else {
+                    context.insert(
+                        StoredPlan(
+                            isoWeek: validated.week.description, json: validated.json, storedAt: AppEnvironment.now()))
+                }
                 try context.save()
             } catch {
                 context.rollback()
@@ -42,5 +38,10 @@ struct PlanLibrary {
             return validated.week == currentWeek
                 ? .showing : .savedForLater(validated.week.savedForLaterMessage)
         }
+    }
+
+    private func stored(_ week: IsoWeek) throws -> StoredPlan? {
+        let key = week.description
+        return try context.fetch(FetchDescriptor<StoredPlan>(predicate: #Predicate { $0.isoWeek == key })).first
     }
 }

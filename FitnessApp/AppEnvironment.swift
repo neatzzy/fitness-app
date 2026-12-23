@@ -10,7 +10,8 @@ struct AppEnvironment {
         ProcessInfo.processInfo.environment["FITNESS_IN_MEMORY_STORE"] == "1"
     }
 
-    static var isUITest: Bool {
-        ProcessInfo.processInfo.environment["FITNESS_UI_TEST"] == "1"
+    static var scriptedPastes: [String]? {
+        ProcessInfo.processInfo.environment["FITNESS_PASTES"]
+            .flatMap { try? JSONDecoder().decode([String].self, from: Data($0.utf8)) }
     }
 }
