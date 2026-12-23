@@ -57,11 +57,12 @@ The athlete chose A and paste-only scope.
   - `Plan rejected: unsupported schemaVersion 2`
 - Only the first error is shown (my call: the athlete fixes it by asking the planner to regenerate, not by editing JSON).
 - Input extraction (my call): if the pasted text contains a fenced code block, its content is
-  the JSON; otherwise the whole text (trimmed) is. The extracted JSON is what gets stored.
+  the JSON; otherwise the whole text (trimmed) is. A fence counts only at the start of a line. The extracted JSON is what gets stored.
   Covers both the chat's code-block copy button and a whole-message copy.
 - Structural decode failures name the field (my call):
   `Plan rejected: missing or invalid sessions[0].exercises[1].sets[0].repsMin`.
-- Rules run in document order (top-level fields, then sessions in order, depth first); the
+- `schemaVersion` and `kind` are checked first, so a newer plan or a report is named as such.
+  The other rules run in document order (top-level fields, then sessions in order, depth first); the
   first failure is reported.
 - Extra rules beyond §4.4 (my calls, anti-goal: a bad paste must not blank a good week):
   `sessions`, each session's `exercises` and each exercise's `sets` must be non-empty;
@@ -92,7 +93,8 @@ The athlete chose A and paste-only scope.
 **Planner side (world, I7 partial):**
 - `docs/planner/plan-json-instructions.md`: text the athlete adds to the Claude planner's
   prompt so it ends each plan with one fenced JSON block valid against schema v1.
-- `docs/planner/sample-plan.json`: a valid plan for the current week, for trying the app.
+- `docs/planner/sample-plan.json`: a valid plan for trying the app. `scripts/sample-plan.sh` moves it
+  to the current week, because past weeks are rejected.
 
 ## Acceptance scenarios (approved by the athlete 2026-12-23)
 
@@ -147,6 +149,7 @@ second scenario above is its paste counterpart.
 ## Left to the builder
 
 - How UI tests control "today" and the pasteboard (e.g. a launch argument read only in
-  UI-test runs); must exercise the real `PasteButton` → validate → store → display path.
+  UI-test runs); must exercise the real paste → validate → store → display path. XCUITest cannot
+  trigger `PasteButton`, so tests script the pasted text and the button is checked on the iPhone.
 - SwiftData container setup, view/file naming, number and duration formatting details
   beyond the examples above.

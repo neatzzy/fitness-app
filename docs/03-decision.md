@@ -98,6 +98,5 @@ active energy are deliberately excluded (not requested; less sensitive data leav
 | 2026-12-15 | D3 health data | **Accepted**: sleep and body weight only. |
 | 2026-12-15 | C1 build | Local Mac with Xcode. |
 | 2026-12-15 | C2 signing | Free provisioning; weekly re-install accepted. |
-
 | 2026-12-15 | DA8 | Confirmed: claude.ai cannot commit to GitHub directly, so a Claude Code routine is required for D1-A. |
 | 2026-12-15 | Remaining checks | The athlete will try them first, during R1: the routine's weekly commit to the private repo, and local data surviving the weekly re-install. |

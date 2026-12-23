@@ -3,6 +3,8 @@
 Requirements for an iPhone training log (Hevy-like, **no social features**) that
 receives a weekly training plan from Claude and sends back a weekly training/health report.
 
+For the one-page summary of where the product is going, read [00-destination.md](00-destination.md).
+
 ## Method
 
 We follow Emmanuel Letier, *Requirements Engineering — A Concise Guide to Modern Ideas

@@ -89,7 +89,7 @@ Template: *[When/While/If \<condition\>,] the app shall \<response\>.*
 - **R4** The app shall display the current week's planned sessions, each with its exercises and planned sets (reps range, target load, target RPE, rest).
 
 ### Logging
-- **R5** When the athlete marks a set complete, the app shall record the exercise ID, reps, load, optional RPE, and completion time, pre-filled with the planned values.
+- **R5** When the athlete marks a set complete, the app shall record the exercise ID, reps, load, optional RPE, and completion time, pre-filled with the planned values. If the athlete does not change the reps, the app shall record the planned range itself (e.g. 6–8), not a single number.
 - **R6** The app shall let the athlete substitute an exercise, skip an exercise, add sets or exercises, and log a session not in the plan.
 - **R7** The app shall commit each logged set to on-device storage before showing it as completed.
 - **R8** All plan viewing, logging, rest-timer and history functions shall work without network connectivity.
@@ -109,7 +109,7 @@ Template: *[When/While/If \<condition\>,] the app shall \<response\>.*
 - **R18** The athlete shall be able to submit or resubmit the report for any closed week. A resubmission overwrites the file and increments `revision`.
 
 ### Progress
-- **R19** For each `exerciseId`, the app shall maintain the heaviest load, the best estimated 1RM (Epley: `load × (1 + reps/30)`, sets of ≤ 12 reps), and the most reps at any load. It shall mark a set as a PR when it beats one of these.
+- **R19** For each `exerciseId`, the app shall maintain the heaviest load, the best estimated 1RM (Epley: `load × (1 + reps/30)`, sets of ≤ 12 reps), and the most reps at any load. It shall mark a set as a PR when it beats one of these. For a set saved as a range, the low end counts as its reps.
 - **R20** The app shall list the performed sets for an exercise in reverse chronological order.
 - **R21** *Reserved* for trend charts (Release R2, formulated in the next wave).
 
@@ -216,7 +216,7 @@ Validation rules (R2):
           "substitutedFor": null,
           "skipped": false,
           "sets": [
-            { "reps": 8, "loadKg": 80, "rpe": 8.5, "completedAt": "2026-12-14T18:10:00+00:00", "isPr": true }
+            { "repsMin": 6, "repsMax": 8, "loadKg": 80, "rpe": 8.5, "completedAt": "2026-12-14T18:10:00+00:00", "isPr": true }
           ]
         }
       ]
@@ -237,6 +237,7 @@ Validation rules (R2):
 ```
 
 - `plannedSessionId` is `null` for off-plan sessions.
+- A performed set carries `repsMin` and `repsMax`. They are equal when the athlete entered a count, and hold the planned range when the set was logged as planned (R5).
 - `substitutedFor` holds the planned `exerciseId` when the athlete swapped exercises.
 - `healthDataStatus` is one of `ok | denied | noData`.
 
