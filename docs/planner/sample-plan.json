@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "kind": "plan",
+  "isoWeek": "2026-W51",
+  "generatedAt": "2026-12-14T05:00:00+00:00",
+  "coachNotes": "Sample plan for trying the app. Keep one or two reps in reserve on every set.",
+  "sessions": [
+    {
+      "id": "2026-W51-1",
+      "date": "2026-12-14",
+      "title": "Upper A",
+      "exercises": [
+        {
+          "exerciseId": "barbell-bench-press",
+          "name": "Barbell Bench Press",
+          "notes": "Pause 1 s on chest",
+          "sets": [
+            { "repsMin": 6, "repsMax": 8, "loadKg": 80, "targetRpe": 8, "restSeconds": 150 },
+            { "repsMin": 6, "repsMax": 8, "loadKg": 80, "targetRpe": 8, "restSeconds": 150 },
+            { "repsMin": 6, "repsMax": 8, "loadKg": 77.5, "targetRpe": 8.5, "restSeconds": 150 }
+          ]
+        },
+        {
+          "exerciseId": "pull-up",
+          "name": "Pull-Up",
+          "notes": null,
+          "sets": [
+            { "repsMin": 6, "repsMax": 10, "loadKg": null, "targetRpe": 8, "restSeconds": 120 },
+            { "repsMin": 6, "repsMax": 10, "loadKg": null, "targetRpe": 8, "restSeconds": 120 }
+          ]
+        },
+        {
+          "exerciseId": "cable-lateral-raise",
+          "name": "Cable Lateral Raise",
+          "notes": null,
+          "sets": [
+            { "repsMin": 12, "repsMax": 15, "loadKg": 7.5, "targetRpe": 9, "restSeconds": 60 },
+            { "repsMin": 12, "repsMax": 15, "loadKg": 7.5, "targetRpe": 9, "restSeconds": 60 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2026-W51-2",
+      "date": "2026-12-16",
+      "title": "Lower A",
+      "exercises": [
+        {
+          "exerciseId": "back-squat",
+          "name": "Back Squat",
+          "notes": "Warm up to the first working set",
+          "sets": [
+            { "repsMin": 5, "repsMax": 5, "loadKg": 100, "targetRpe": 8, "restSeconds": 180 },
+            { "repsMin": 5, "repsMax": 5, "loadKg": 100, "targetRpe": 8, "restSeconds": 180 },
+            { "repsMin": 5, "repsMax": 5, "loadKg": 100, "targetRpe": 8, "restSeconds": 180 }
+          ]
+        },
+        {
+          "exerciseId": "romanian-deadlift",
+          "name": "Romanian Deadlift",
+          "notes": null,
+          "sets": [
+            { "repsMin": 8, "repsMax": 10, "loadKg": 82.5, "targetRpe": 8, "restSeconds": 150 },
+            { "repsMin": 8, "repsMax": 10, "loadKg": 82.5, "targetRpe": 8, "restSeconds": 150 }
+          ]
+        },
+        {
+          "exerciseId": "standing-calf-raise",
+          "name": "Standing Calf Raise",
+          "notes": null,
+          "sets": [
+            { "repsMin": 10, "repsMax": 15, "loadKg": 60, "targetRpe": null, "restSeconds": 60 },
+            { "repsMin": 10, "repsMax": 15, "loadKg": 60, "targetRpe": null, "restSeconds": 60 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2026-W51-3",
+      "date": "2026-12-18",
+      "title": "Upper B",
+      "exercises": [
+        {
+          "exerciseId": "overhead-press",
+          "name": "Overhead Press",
+          "notes": null,
+          "sets": [
+            { "repsMin": 6, "repsMax": 8, "loadKg": 50, "targetRpe": 8, "restSeconds": 150 },
+            { "repsMin": 6, "repsMax": 8, "loadKg": 50, "targetRpe": 8, "restSeconds": 150 }
+          ]
+        },
+        {
+          "exerciseId": "barbell-row",
+          "name": "Barbell Row",
+          "notes": null,
+          "sets": [
+            { "repsMin": 8, "repsMax": 10, "loadKg": 70, "targetRpe": 8, "restSeconds": 120 },
+            { "repsMin": 8, "repsMax": 10, "loadKg": 70, "targetRpe": 8, "restSeconds": 120 }
+          ]
+        },
+        {
+          "exerciseId": "push-up",
+          "name": "Push-Up",
+          "notes": "Stop when form breaks",
+          "sets": [
+            { "repsMin": 10, "repsMax": 20, "loadKg": null, "targetRpe": null, "restSeconds": 90 }
+          ]
+        }
+      ]
+    }
+  ]
+}
