@@ -73,7 +73,7 @@ For each one, we choose a resolution.
 | OQ11 | This repository is public. The exchange repository (DA10) must be a separate, private one, created before iteration 6. | High | Athlete |
 | OQ12 | R19 does not say whether the first logged set of an exercise is a PR, or what "most reps at any load" compares. Decide before iteration 4. | Medium | Athlete |
 | OQ13 | Plan rules beyond §4.4 (at least one session, exercise and set; no past week). Approved 2026-12-23 and added to §4.4. | Closed | — |
-| OQ14 | A saved range (OQ8) has no single rep count, but the report contract has one `reps` number, and R19 needs one for estimated 1RM and most reps. Decide before iteration 4 (records) and iteration 5 (report). | High | Athlete |
+| OQ14 | How a saved range (OQ8) is used. Decided 2026-12-23: records count the low end (R19); the report carries the full range as `repsMin` and `repsMax` (§4.4). | Closed | — |
 
 **Verdict:** the requirements are good enough to start R1 implementation. OQ1 and OQ5 are accepted
 risks, to be confirmed in the first week of real use.
