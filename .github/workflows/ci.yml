@@ -31,20 +31,7 @@ jobs:
           xcodebuild -version
       - name: Install XcodeGen
         run: brew install xcodegen
-      - name: Lint
-        run: swift format lint --strict --recursive FitnessCore FitnessApp FitnessAppUITests
-      - name: Package tests
-        run: swift test --package-path FitnessCore
-      - name: Generate project
-        run: xcodegen generate
-      - name: Test app
-        run: |
-          UDID=$(xcrun simctl list devices available -j | jq -er '
-            [.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-"))
-              | select((.key | capture("iOS-(?<v>[0-9]+(-[0-9]+)*)").v | split("-") | map(tonumber))[0] >= 18)]
-            | sort_by(.key | capture("iOS-(?<v>[0-9]+(-[0-9]+)*)").v | split("-") | map(tonumber))
-            | reverse
-            | [.[] | .value[] | select(.name | startswith("iPhone"))][0].udid') \
-            || { echo "::error::No available iPhone simulator"; exit 1; }
-          echo "Simulator: $UDID"
-          xcodebuild test -project FitnessApp.xcodeproj -scheme FitnessApp -destination "id=$UDID"
+      - name: Lint and core tests
+        run: scripts/check.sh fast
+      - name: App and UI tests
+        run: scripts/check.sh app

@@ -1,5 +1,6 @@
 # fitness-app
-An app for tracking fitness activities
+
+An iPhone training log for one athlete: Claude writes a weekly plan, the app shows it and will log the training, and the next plan adapts. See [the destination](docs/00-destination.md), [the requirements](docs/README.md) and [how to import a plan](docs/planner/plan-json-instructions.md).
 
 ## Development setup
 
@@ -14,20 +15,15 @@ Without sudo, prefix commands with `DEVELOPER_DIR=/Applications/Xcode.app/Conten
 
 Simulator builds need no signing. For device builds, copy `Local.xcconfig.example` to `Local.xcconfig` (git-ignored) and set your `DEVELOPMENT_TEAM`.
 
-## Tests
+## Checks
 
 ```bash
-xcodebuild test -project FitnessApp.xcodeproj -scheme FitnessApp -destination 'platform=iOS Simulator,name=<iPhone name>'
-swift test --package-path FitnessCore
+scripts/check.sh fast   # lint and core tests
+scripts/check.sh        # the above plus app and UI tests on a simulator, as in CI
 ```
 
-Pick any available iPhone for `<iPhone name>` from `xcrun simctl list devices available`.
-
-## Lint
+To fix formatting in place:
 
 ```bash
-swift format lint --strict --recursive FitnessCore FitnessApp FitnessAppUITests
-swift format --in-place --recursive FitnessCore FitnessApp FitnessAppUITests
+swift format --in-place --recursive FitnessCore FitnessApp FitnessAppTests FitnessAppUITests
 ```
-
-The first command checks (as CI does); the second fixes formatting in place.

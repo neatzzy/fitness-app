@@ -10,7 +10,7 @@
 | Check | Result | Notes / action |
 |-------|--------|----------------|
 | Each requirement refers to shared phenomena only | Pass | E1–E3 are deliberately *expectations* on Claude, not machine requirements. |
-| Each requirement is testable | Pass | Every R has a Gherkin scenario or a measurable criterion (Q1–Q3). R14/R19 need unit tests with fixed sample data. |
+| Each requirement is testable | Partial | Corrected 2026-12-23: R3–R6, R8, R11–R14, R17, R18, R20, R22 and R23 have no scenario in §4.5. R14/R19 need unit tests with fixed sample data. |
 | Ambiguous terms defined | Partial | "Week" depends on DA9 (to confirm). "Current week" for an athlete who travels across time zones is undefined (see OQ2). |
 | No conflicting requirements | Pass | R12 (Sunday reminder) vs. DA2/D2 (planner Monday 05:00) are consistent. |
 | Realisable (no reference to future, bounded) | Pass with note | R16 "eventually committed" is unbounded; it is bounded in practice by DA7 and checked by the planner via E3. |
@@ -65,6 +65,14 @@ For each one, we choose a resolution.
 | OQ5 | Local data surviving the weekly re-install: to be tried on the first build | Accepted risk | Athlete |
 | OQ2 | Time-zone handling for "current week" while travelling | Low | Athlete |
 | OQ3 | kg vs lb | Low | Athlete |
+| OQ6 | R15 and its scenario expect `denied`, but HealthKit does not tell an app that read access was refused: it looks like no data. Decide before iteration 5. | High | Athlete |
+| OQ7 | R12 asks for the check-in from Sunday 18:00, but R18 only allows a report for a closed week, and D2 closes the week on Sunday 23:59. Decide before iteration 5. | High | Athlete |
+| OQ8 | R5 pre-fills reps, but the plan gives a range (6–8). Q1's one tap needs one number. Decide before iteration 2. | High | Athlete |
+| OQ9 | The "HealthKit access denied" scenario expects the report to be *committed*. It belongs to iteration 5, and committing arrives in iteration 6. | Medium | Athlete |
+| OQ10 | The LTL rest-alert property allows an alert before the rest ends and ignores the ±15 s of R11. | Low | Athlete |
+| OQ11 | This repository is public. The exchange repository (DA10) must be a separate, private one, created before iteration 6. | High | Athlete |
+| OQ12 | R19 does not say whether the first logged set of an exercise is a PR, or what "most reps at any load" compares. Decide before iteration 4. | Medium | Athlete |
+| OQ13 | The app applies four plan rules that §4.4 does not list: at least one session, exercise and set, and no past week. They are in the iteration 1 spec, still a draft. | Medium | Athlete |
 
 **Verdict:** the requirements are good enough to start R1 implementation. OQ1 and OQ5 are accepted
 risks, to be confirmed in the first week of real use.

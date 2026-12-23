@@ -86,7 +86,7 @@ flowchart TB
 |--------------------|----------|---------------|
 | Athlete (user) | Progress (G0) | Fast logging, works offline, rest timer, sees PRs |
 | Product owner (same person) | Plans adapt to real data (G3, G4) | Reliable weekly exchange with Claude |
-| Developer / maintainer (same person) | Low build and maintenance effort | Develops on Windows; iOS needs macOS/Xcode; no server to run |
+| Developer / maintainer (same person) | Low build and maintenance effort | Builds need macOS and Xcode (C1); no server to run |
 | Apple | Platform rules | HealthKit permission and privacy rules; app signing |
 | GitHub / Anthropic | Service providers | Terms, availability, data custody |
 
