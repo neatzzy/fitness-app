@@ -16,7 +16,7 @@ CI runs the same script. It picks the newest iPhone simulator; set `SIMULATOR_ID
 - Logic that needs no iOS framework goes in `FitnessCore` with a unit test. `FitnessApp` stays thin; test its storage in `FitnessAppTests`. Use `FitnessAppUITests` only for acceptance scenarios that need the UI.
 - UI follows Apple's Human Interface Guidelines: system components, text styles and colours, and VoiceOver labels that read naturally. Look at a changed screen in light mode, dark mode and the largest accessibility text size.
 - XCUITest cannot trigger the system `PasteButton`. With `FITNESS_PASTES` set, a plain button feeds the same handler, so check the real button on the iPhone when paste code changes.
-- `FITNESS_NOW` (ISO 8601 instant) fixes the clock and `FITNESS_IN_MEMORY_STORE=1` avoids the disk. Tests set both.
+- `FITNESS_NOW` (ISO 8601 instant) fixes the clock and `FITNESS_IN_MEMORY_STORE=1` avoids the disk. `FITNESS_STORE_PATH` opens a given store file.
 - The bundle ID never changes. Installed data depends on it.
 
 ## Product

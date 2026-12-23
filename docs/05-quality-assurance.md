@@ -10,7 +10,7 @@
 | Check | Result | Notes / action |
 |-------|--------|----------------|
 | Each requirement refers to shared phenomena only | Pass | E1–E3 are deliberately *expectations* on Claude, not machine requirements. |
-| Each requirement is testable | Partial | Corrected 2026-12-23: R3–R6, R8, R11–R14, R17, R18, R20, R22 and R23 have no scenario in §4.5. R14/R19 need unit tests with fixed sample data. |
+| Each requirement is testable | Partial | Corrected 2026-12-23: R3, R6, R11–R14, R17, R18, R20, R22 and R23 have no scenario in §4.5; R4, R5 and R8 are only partly covered. R14/R19 need unit tests with fixed sample data. |
 | Ambiguous terms defined | Partial | "Week" depends on DA9 (to confirm). "Current week" for an athlete who travels across time zones is undefined (see OQ2). |
 | No conflicting requirements | Pass | R12 (Sunday reminder) vs. DA2/D2 (planner Monday 05:00) are consistent. |
 | Realisable (no reference to future, bounded) | Pass with note | R16 "eventually committed" is unbounded; it is bounded in practice by DA7 and checked by the planner via E3. |
