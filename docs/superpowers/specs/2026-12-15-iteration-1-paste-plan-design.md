@@ -1,6 +1,6 @@
 # Iteration 1 design: paste a plan and see the week
 
-Status: draft for the athlete's approval, 2026-12-15.
+Status: approved by the athlete 2026-12-23.
 Issue: #2. Requirements: R2, R3 (paste only), R4, Q4. Parent design: `2026-12-15-r1-engineering-design.md`.
 
 ## Intent
@@ -94,7 +94,7 @@ The athlete chose A and paste-only scope.
   prompt so it ends each plan with one fenced JSON block valid against schema v1.
 - `docs/planner/sample-plan.json`: a valid plan for the current week, for trying the app.
 
-## Acceptance scenarios (drafted from the athlete's description; for approval)
+## Acceptance scenarios (approved by the athlete 2026-12-23)
 
 ```gherkin
 Feature: Paste plan
