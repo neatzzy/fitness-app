@@ -5,9 +5,10 @@ final class LaunchTests: XCTestCase {
     func testLaunchShowsCurrentWeekAndNoPlan() {
         let before = Self.currentWeekTitle()
         let app = XCUIApplication()
+        app.launchEnvironment = ["FITNESS_IN_MEMORY_STORE": "1"]
         app.launch()
-        let after = Self.currentWeekTitle()
         XCTAssertTrue(app.staticTexts["No plan yet"].waitForExistence(timeout: 5))
+        let after = Self.currentWeekTitle()
         let titles = Set([before, after])
         let week = app.navigationBars.matching(NSPredicate(format: "identifier IN %@", titles))
         XCTAssertTrue(week.firstMatch.waitForExistence(timeout: 5))

@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 @main
@@ -6,5 +7,6 @@ struct FitnessApp: App {
         WindowGroup {
             PlanScreen()
         }
+        .modelContainer(for: StoredPlan.self, inMemory: AppEnvironment.usesInMemoryStore)
     }
 }
