@@ -15,6 +15,17 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(week.firstMatch.waitForExistence(timeout: 5))
     }
 
+    func testStoreThatCannotBeOpenedIsNotShownAsNoPlan() throws {
+        let store = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).store")
+        try Data("not a database".utf8).write(to: store)
+        defer { try? FileManager.default.removeItem(at: store) }
+        let app = XCUIApplication()
+        app.launchEnvironment = ["FITNESS_STORE_PATH": store.path()]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Can't open your training data"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Paste"].exists)
+    }
+
     private static func currentWeekTitle() -> String {
         var calendar = Calendar(identifier: .iso8601)
         calendar.timeZone = .current

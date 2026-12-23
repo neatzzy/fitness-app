@@ -31,8 +31,9 @@ struct PlanScreen: View {
                             scripted.first.map(handlePaste)
                         }
                     } else {
-                        PasteButton(payloadType: String.self) { strings in
-                            handlePaste(strings.joined(separator: "\n"))
+                        // The SDK does not promise to call back on the main thread.
+                        PasteButton(payloadType: String.self) { @Sendable strings in
+                            Task { @MainActor in handlePaste(strings.joined(separator: "\n")) }
                         }
                     }
                 }

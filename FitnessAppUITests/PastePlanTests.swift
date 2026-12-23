@@ -21,7 +21,8 @@ final class PastePlanTests: XCTestCase {
         let app = try launch(
             on: "2026-12-15",
             pasting: PlanFixtures.plan(week: "2026-W51", sessions: Self.upperA),
-            PlanFixtures.plan(week: "2026-W51", sessions: Self.upperA, repsMin: 10))
+            PlanFixtures.plan(
+                week: "2026-W51", sessions: [(id: "2026-W51-1", date: "2026-12-14", title: "Upper B")], repsMin: 10))
         pasteNext(in: app)
         XCTAssertTrue(app.staticTexts["Upper A"].waitForExistence(timeout: 5))
         pasteNext(in: app)

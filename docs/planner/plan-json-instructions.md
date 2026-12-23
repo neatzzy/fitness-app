@@ -40,14 +40,17 @@ Rules. The app rejects the whole plan if one is broken:
 - schemaVersion is 1 and kind is "plan".
 - isoWeek is the ISO 8601 week being planned, as YYYY-Www. It is the current week or a later one.
 - There is at least one session, each session has at least one exercise, and each exercise has at least one set.
-- Each session id is unique: the isoWeek, a hyphen and a number.
+- Each session id is unique.
 - Each session date is YYYY-MM-DD and falls between the Monday and Sunday of isoWeek.
 - exerciseId is kebab-case: lowercase letters, digits and single hyphens.
 - repsMin and repsMax are whole numbers, with 1 ≤ repsMin ≤ repsMax. For a fixed count, make them equal.
 - loadKg is a number in kilograms, 0 or more, or null for a bodyweight exercise.
 - targetRpe is a number from 1 to 10 (half points allowed), or null.
 - restSeconds is a whole number from 0 to 900.
-- Write one entry in sets per set. Do not write "3 × 8" as a single entry.
+
+The app cannot detect these mistakes, so check them yourself:
+- Write one entry in sets per set. Three sets of 8 are three entries.
+- Build each session id from the isoWeek, a hyphen and a number.
 
 Reuse the exerciseId of any exercise that appeared in an earlier plan, even if you reword its name. Invent a new ID only for a new movement. The athlete's history and records depend on this.
 
