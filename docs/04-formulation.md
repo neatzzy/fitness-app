@@ -89,7 +89,7 @@ Template: *[When/While/If \<condition\>,] the app shall \<response\>.*
 - **R4** The app shall display the current week's planned sessions, each with its exercises and planned sets (reps range, target load, target RPE, rest).
 
 ### Logging
-- **R5** When the athlete marks a set complete, the app shall record the exercise ID, reps, load, optional RPE, and completion time, pre-filled with the planned values.
+- **R5** When the athlete marks a set complete, the app shall record the exercise ID, reps, load, optional RPE, and completion time, pre-filled with the planned values. If the athlete does not change the reps, the app shall record the planned range itself (e.g. 6–8), not a single number.
 - **R6** The app shall let the athlete substitute an exercise, skip an exercise, add sets or exercises, and log a session not in the plan.
 - **R7** The app shall commit each logged set to on-device storage before showing it as completed.
 - **R8** All plan viewing, logging, rest-timer and history functions shall work without network connectivity.
