@@ -18,6 +18,7 @@ public enum PlanIntake {
     public static func validate(_ pasted: String, currentWeek: IsoWeek) -> Result<ValidatedPlan, PlanRejection> {
         let json = Data(extractJSON(from: pasted).utf8)
         do {
+            try check(JSONDecoder().decode(Header.self, from: json))
             let plan = try decode(json)
             let week = try check(plan, currentWeek: currentWeek)
             return .success(ValidatedPlan(plan: plan, week: week, json: json))
@@ -35,12 +36,12 @@ public enum PlanIntake {
     }
 
     private static func extractJSON(from text: String) -> String {
-        guard let open = text.range(of: "```") else {
+        let fence = /^[ \t]*```.*$/.anchorsMatchLineEndings()
+        guard let open = text.firstMatch(of: fence) else {
             return text.trimmingCharacters(in: .whitespacesAndNewlines)
         }
-        let afterFence = text[open.upperBound...]
-        let body = afterFence.drop(while: { !$0.isNewline }).dropFirst()
-        let content = body.range(of: "```").map { body[..<$0.lowerBound] } ?? body
+        let body = text[open.range.upperBound...]
+        let content = body.firstMatch(of: fence).map { body[..<$0.range.lowerBound] } ?? body
         return content.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -65,9 +66,29 @@ public enum PlanIntake {
         return PlanRejection("missing or invalid \(rendered)")
     }
 
+    private struct Header: Decodable {
+        let schemaVersion: Int
+        let kind: String
+
+        private enum CodingKeys: String, CodingKey {
+            case schemaVersion, kind
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            schemaVersion = try container.decodeWholeNumber(forKey: .schemaVersion)
+            kind = try container.decode(String.self, forKey: .kind)
+        }
+    }
+
+    private static func check(_ header: Header) throws {
+        guard header.schemaVersion == 1 else {
+            throw PlanRejection("unsupported schemaVersion \(header.schemaVersion)")
+        }
+        guard header.kind == "plan" else { throw PlanRejection("kind is not \"plan\"") }
+    }
+
     private static func check(_ plan: Plan, currentWeek: IsoWeek) throws -> IsoWeek {
-        guard plan.schemaVersion == 1 else { throw PlanRejection("unsupported schemaVersion \(plan.schemaVersion)") }
-        guard plan.kind == "plan" else { throw PlanRejection("kind is not \"plan\"") }
         guard let week = IsoWeek(plan.isoWeek) else { throw PlanRejection("invalid isoWeek \(plan.isoWeek)") }
         guard week >= currentWeek else { throw PlanRejection("\(week) is a past week") }
         guard !plan.sessions.isEmpty else { throw PlanRejection("no sessions") }

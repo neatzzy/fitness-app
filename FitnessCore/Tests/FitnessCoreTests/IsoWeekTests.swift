@@ -6,7 +6,7 @@ private func date(_ iso: String) throws -> Date {
     try #require(ISO8601DateFormatter().date(from: iso))
 }
 
-@Test func parsesAndFormats() throws {
+@Test func parsesAndFormats() {
     let w = IsoWeek("2026-W52")
     #expect(w?.year == 2026 && w?.week == 52)
     #expect(IsoWeek("2027-W01")?.description == "2027-W01")

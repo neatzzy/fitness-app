@@ -57,7 +57,25 @@ import Testing
                 == "Saved plan for 2026-W53. It shows from Monday 28 Dec.")
     }
 
-    private func session(date: String) -> PlannedSession {
-        PlannedSession(id: "s1", date: date, title: "Upper", exercises: [])
+    @Test func ordersSessionsByDateThenPlanOrder() {
+        let sessions = [
+            session(id: "wed", date: "2026-12-16"), session(id: "mon-2", date: "2026-12-14"),
+            session(id: "mon-1", date: "2026-12-14"),
+        ]
+        let plan = Plan(
+            schemaVersion: 1, kind: "plan", isoWeek: "2026-W51", generatedAt: nil, coachNotes: nil, sessions: sessions)
+        #expect(plan.sessionsByDate.map(\.id) == ["mon-2", "mon-1", "wed"])
+    }
+
+    @Test func countsExercises() {
+        let exercise = PlannedExercise(exerciseId: "dip", name: "Dip", notes: nil, sets: [])
+        #expect(session(date: "2026-12-14", exercises: [exercise]).exerciseCountLabel == "1 exercise")
+        #expect(session(date: "2026-12-14", exercises: [exercise, exercise]).exerciseCountLabel == "2 exercises")
+    }
+
+    private func session(
+        id: String = "s1", date: String, exercises: [PlannedExercise] = []
+    ) -> PlannedSession {
+        PlannedSession(id: id, date: date, title: "Upper", exercises: exercises)
     }
 }

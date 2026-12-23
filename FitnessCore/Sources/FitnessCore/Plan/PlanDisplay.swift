@@ -40,7 +40,19 @@ extension PlannedSet {
     }
 }
 
+extension Plan {
+    public var sessionsByDate: [PlannedSession] {
+        sessions.enumerated()
+            .sorted { ($0.element.date, $0.offset) < ($1.element.date, $1.offset) }
+            .map(\.element)
+    }
+}
+
 extension PlannedSession {
+    public var exerciseCountLabel: String {
+        exercises.count == 1 ? "1 exercise" : "\(exercises.count) exercises"
+    }
+
     public var dayLabel: String? {
         IsoWeek.date(fromDay: date).map { PlanDay.format($0, "EEE d MMM") }
     }

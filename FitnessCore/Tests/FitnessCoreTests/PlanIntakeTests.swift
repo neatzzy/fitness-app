@@ -93,6 +93,18 @@ private func mutatingExercise(_ change: (inout [String: Any]) -> Void) throws ->
     #expect(try PlanIntake.decode(result.json) == (try success(validJSON, week: w52)).plan)
 }
 
+@Test(arguments: [validJSON, "Your plan:\n```json\n\(validJSON)\n```\n"])
+private func keepsBackticksInsideNotes(_ text: String) throws {
+    let noted = text.replacingOccurrences(of: "Pause 1 s on chest", with: "Use ```tempo``` 3-1-1")
+    let result = try success(noted, week: try week("2026-W52"))
+    #expect(result.plan.sessions[0].exercises[0].notes == "Use ```tempo``` 3-1-1")
+}
+
+@Test func extractsIndentedFenceWithWindowsLineEndings() throws {
+    let text = "Plan:\n  ```json\n\(validJSON)\n  ```\nEnjoy".replacingOccurrences(of: "\n", with: "\r\n")
+    #expect(message(text, week: try week("2026-W52")) == nil)
+}
+
 @Test func acceptsBareJsonWithWhitespace() throws {
     #expect(message("\n  \(validJSON)  \n", week: try week("2026-W52")) == nil)
 }
@@ -110,6 +122,17 @@ func rejectsNonJson(_ s: String) throws {
     #expect(
         message(validJSON.replacingOccurrences(of: "\"title\": \"Upper A\"", with: "\"title\": 3"), week: w52)
             == "Plan rejected: missing or invalid sessions[0].title")
+    #expect(
+        message(validJSON.replacingOccurrences(of: "\"schemaVersion\": 1", with: "\"schemaVersion\": 1.5"), week: w52)
+            == "Plan rejected: missing or invalid schemaVersion")
+}
+
+@Test(arguments: [
+    (#"{"schemaVersion": 2, "kind": "plan", "weeks": []}"#, "unsupported schemaVersion 2"),
+    (#"{"schemaVersion": 1, "kind": "report", "isoWeek": "2026-W51"}"#, #"kind is not "plan""#),
+])
+func namesWrongDocumentBeforeItsFields(_ json: String, _ reason: String) throws {
+    #expect(message(json, week: try week("2026-W52")) == "Plan rejected: " + reason)
 }
 
 @Test func acceptsDecimals() throws {
@@ -134,7 +157,7 @@ func rejectsNonJson(_ s: String) throws {
             == "Plan rejected: date 2027-01-04 is outside 2026-W53 in session 2026-W53-1")
 }
 
-struct RuleCase: Sendable, CustomTestStringConvertible {
+private struct RuleCase: Sendable, CustomTestStringConvertible {
     let name: String
     let json: String
     let currentWeek: String
@@ -156,10 +179,10 @@ struct RuleCase: Sendable, CustomTestStringConvertible {
     }
 }
 
-let setPrefix = "in session 2026-W52-1"
+private let sessionSuffix = "in session 2026-W52-1"
 
-let ruleCases: [RuleCase] = {
-    return [
+private func ruleCases() throws -> [RuleCase] {
+    [
         RuleCase(
             "schemaVersion", from: "\"schemaVersion\": 1", to: "\"schemaVersion\": 2",
             expected: "unsupported schemaVersion 2"),
@@ -167,51 +190,51 @@ let ruleCases: [RuleCase] = {
         RuleCase(
             "isoWeek", from: "\"isoWeek\": \"2026-W52\"", to: "\"isoWeek\": \"2026-W5\"",
             expected: "invalid isoWeek 2026-W5"),
-        RuleCase("past week", from: "x", to: "x", week: "2027-W01", expected: "2026-W52 is a past week"),
+        RuleCase("past week", json: validJSON, week: "2027-W01", expected: "2026-W52 is a past week"),
         RuleCase(
-            "no sessions", json: (try? mutatingPlan { $0["sessions"] = [] }) ?? "", expected: "no sessions"),
+            "no sessions", json: try mutatingPlan { $0["sessions"] = [] }, expected: "no sessions"),
         RuleCase(
             "duplicate id",
-            json: (try? mutatingPlan { plan in
+            json: try mutatingPlan { plan in
                 let sessions = plan["sessions"] as? [[String: Any]] ?? []
                 plan["sessions"] = sessions + sessions
-            }) ?? "", expected: "duplicate session id 2026-W52-1"),
+            }, expected: "duplicate session id 2026-W52-1"),
         RuleCase(
             "invalid date", from: "\"date\": \"2026-12-21\"", to: "\"date\": \"2026-12-32\"",
-            expected: "invalid date 2026-12-32 \(setPrefix)"),
+            expected: "invalid date 2026-12-32 \(sessionSuffix)"),
         RuleCase(
             "date outside", from: "\"date\": \"2026-12-21\"", to: "\"date\": \"2026-12-28\"",
-            expected: "date 2026-12-28 is outside 2026-W52 \(setPrefix)"),
+            expected: "date 2026-12-28 is outside 2026-W52 \(sessionSuffix)"),
         RuleCase(
-            "no exercises", json: (try? mutatingSession { $0["exercises"] = [] }) ?? "",
-            expected: "no exercises \(setPrefix)"),
+            "no exercises", json: try mutatingSession { $0["exercises"] = [] },
+            expected: "no exercises \(sessionSuffix)"),
         RuleCase(
             "exerciseId", from: "\"barbell-bench-press\"", to: "\"Bench_Press\"",
-            expected: "invalid exerciseId Bench_Press \(setPrefix)"),
+            expected: "invalid exerciseId Bench_Press \(sessionSuffix)"),
         RuleCase(
-            "no sets", json: (try? mutatingExercise { $0["sets"] = [] }) ?? "",
-            expected: "no sets for barbell-bench-press \(setPrefix)"),
-        RuleCase("repsMin < 1", from: "\"repsMin\": 6", to: "\"repsMin\": 0", expected: "repsMin < 1 \(setPrefix)"),
+            "no sets", json: try mutatingExercise { $0["sets"] = [] },
+            expected: "no sets for barbell-bench-press \(sessionSuffix)"),
+        RuleCase("repsMin < 1", from: "\"repsMin\": 6", to: "\"repsMin\": 0", expected: "repsMin < 1 \(sessionSuffix)"),
         RuleCase(
             "repsMin > repsMax", from: "\"repsMin\": 6", to: "\"repsMin\": 10",
-            expected: "repsMin > repsMax \(setPrefix)"),
-        RuleCase("loadKg", from: "\"loadKg\": 80", to: "\"loadKg\": -5", expected: "loadKg < 0 \(setPrefix)"),
+            expected: "repsMin > repsMax \(sessionSuffix)"),
+        RuleCase("loadKg", from: "\"loadKg\": 80", to: "\"loadKg\": -5", expected: "loadKg < 0 \(sessionSuffix)"),
         RuleCase(
             "targetRpe", from: "\"targetRpe\": 8", to: "\"targetRpe\": 10.5",
-            expected: "targetRpe outside 1–10 \(setPrefix)"),
+            expected: "targetRpe outside 1–10 \(sessionSuffix)"),
         RuleCase(
             "restSeconds", from: "\"restSeconds\": 150", to: "\"restSeconds\": 901",
-            expected: "restSeconds outside 0–900 \(setPrefix)"),
+            expected: "restSeconds outside 0–900 \(sessionSuffix)"),
     ]
-}()
+}
 
-@Test(arguments: ruleCases)
-func ruleViolations(_ c: RuleCase) throws {
+@Test(arguments: try ruleCases())
+private func ruleViolations(_ c: RuleCase) throws {
     #expect(message(c.json, week: try week(c.currentWeek)) == c.expected)
 }
 
 @Test func firstFailureWins() throws {
     let text = validJSON.replacingOccurrences(of: "\"repsMin\": 6", with: "\"repsMin\": 10")
         .replacingOccurrences(of: "\"restSeconds\": 150", with: "\"restSeconds\": 901")
-    #expect(message(text, week: try week("2026-W52")) == "Plan rejected: repsMin > repsMax \(setPrefix)")
+    #expect(message(text, week: try week("2026-W52")) == "Plan rejected: repsMin > repsMax \(sessionSuffix)")
 }

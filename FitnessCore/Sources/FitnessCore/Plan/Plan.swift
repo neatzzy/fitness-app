@@ -68,19 +68,21 @@ public struct PlannedSet: Codable, Sendable, Equatable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        repsMin = try Self.wholeNumber(.repsMin, in: container)
-        repsMax = try Self.wholeNumber(.repsMax, in: container)
+        repsMin = try container.decodeWholeNumber(forKey: .repsMin)
+        repsMax = try container.decodeWholeNumber(forKey: .repsMax)
         loadKg = try container.decodeIfPresent(Double.self, forKey: .loadKg)
         targetRpe = try container.decodeIfPresent(Double.self, forKey: .targetRpe)
-        restSeconds = try Self.wholeNumber(.restSeconds, in: container)
+        restSeconds = try container.decodeWholeNumber(forKey: .restSeconds)
     }
+}
 
-    private static func wholeNumber(_ key: CodingKeys, in container: KeyedDecodingContainer<CodingKeys>) throws -> Int {
-        let value = try container.decode(Double.self, forKey: key)
+extension KeyedDecodingContainer {
+    func decodeWholeNumber(forKey key: Key) throws -> Int {
+        let value = try decode(Double.self, forKey: key)
         guard let whole = Int(exactly: value) else {
             throw DecodingError.typeMismatch(
                 Int.self,
-                .init(codingPath: container.codingPath + [key], debugDescription: "Expected a whole number"))
+                .init(codingPath: codingPath + [key], debugDescription: "Expected a whole number"))
         }
         return whole
     }
