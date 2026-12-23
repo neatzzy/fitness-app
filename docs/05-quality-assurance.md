@@ -45,7 +45,7 @@ For each one, we choose a resolution.
 
 | Goal | Requirements | Expectations / assumptions | Acceptance scenarios |
 |------|-------------|---------------------------|----------------------|
-| G1 | R1, R2, R3, R4 | E1, DA7 | Plan intake (both) |
+| G1 | R1, R2, R3, R4 | E1, DA7 | Plan intake (both), Paste plan (all), Week view (both) |
 | G2 | R5, R6, R7, R8, Q1, Q2 | DA3 | Offline logging |
 | G3 | R12, R13, R14, R15, R16, R17, R18 | DA6, DA7 | Weekly report (both) |
 | G4 | (via G3) | E3 | — (world-side; checked in Phase 6) |

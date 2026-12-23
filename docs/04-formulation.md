@@ -191,6 +191,8 @@ Validation rules (R2):
 - `targetRpe` is in 1–10 or `null`.
 - `restSeconds` is in 0–900.
 - Session IDs must be unique.
+- There must be at least one session, one exercise per session and one set per exercise.
+- `isoWeek` must not be before the current week.
 
 ### Report (app → planner)
 
@@ -254,6 +256,42 @@ Feature: Plan intake
     When the app refreshes plans
     Then the previously stored 2026-W52 plan is still shown
     And the athlete sees "Plan rejected: repsMin > repsMax in session 2026-W52-1"
+
+Feature: Paste plan
+  Scenario: Valid plan for this week is pasted
+    Given today is Tuesday 2026-12-15
+    And no plan is stored
+    When the athlete pastes a valid 2026-W51 plan with session "Upper A" on 2026-12-14
+    Then the week 2026-W51 shows "Upper A" on Mon 14 Dec
+
+  Scenario: Malformed pasted plan is rejected
+    Given the stored 2026-W51 plan shows "Upper A"
+    When the athlete pastes a 2026-W51 plan with a set with repsMin 10 and repsMax 8 in session 2026-W51-1
+    Then the athlete sees "Plan rejected: repsMin > repsMax in session 2026-W51-1"
+    And "Upper A" is still shown
+
+  Scenario: Pasted text is not a plan
+    When the athlete pastes "hello"
+    Then the athlete sees "Plan rejected: not plan JSON"
+
+  Scenario: Next week's plan pasted on Sunday
+    Given today is Sunday 2026-12-20
+    And the stored 2026-W51 plan shows "Upper A"
+    When the athlete pastes a valid 2026-W52 plan
+    Then the athlete sees "Saved plan for 2026-W52. It shows from Monday 21 Dec."
+    And the week 2026-W51 still shows "Upper A"
+
+Feature: Week view
+  Scenario: Session shows planned sets
+    Given the stored plan is the §4.4 example for 2026-W52
+    And today is Monday 2026-12-21
+    When the athlete opens "Upper A"
+    Then the athlete sees "Barbell Bench Press" with note "Pause 1 s on chest"
+    And set 1 reads "80 kg × 6–8 reps @ RPE 8 · rest 2:30"
+
+  Scenario: Bodyweight set without RPE
+    Given a planned set with loadKg null, targetRpe null, repsMin 8, repsMax 12, restSeconds 90
+    Then the set reads "Bodyweight × 8–12 reps · rest 1:30"
 
 Feature: Offline logging
   Scenario: Set survives a force-quit with no network

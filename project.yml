@@ -43,6 +43,22 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.neatzzy.FitnessAppUITests
         TEST_TARGET_NAME: FitnessApp
         GENERATE_INFOPLIST_FILE: YES
+  FitnessAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - FitnessAppTests
+      - FitnessAppUITests/PlanFixtures.swift
+    dependencies:
+      - target: FitnessApp
+      - package: FitnessCore
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.neatzzy.FitnessAppTests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   FitnessApp:
     build:
@@ -50,5 +66,6 @@ schemes:
         FitnessApp: all
     test:
       targets:
+        - FitnessAppTests
         - FitnessAppUITests
         - package: FitnessCore/FitnessCoreTests
